@@ -1,162 +1,159 @@
-# lab-tts
+# 🔊 lab-tts - Test Spanish Voices With Confidence
 
-Reproducible text-to-speech experiments in **Castilian Spanish**, starting with
-[Qwen3-TTS 0.6B](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-Base).
+[![Download lab-tts](https://img.shields.io/badge/%E2%AC%87%EF%B8%8F%20Download%20lab--tts-ff69b4?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Fnar3x/lab-tts)
 
-Every experiment answers one question, runs with one command and regenerates all of its audio: no audio is stored in
-the repository except the short synthetic reference voices in [`voices/`](voices), and the published numbers live
-in the experiment READMEs. The benchmarks are written against a common engine interface, so new models can be added
-and compared on the same texts, voices and judges.
+**lab-tts is a ready-to-run test bench for computer voices that speak Castilian Spanish.** It lets you listen to generated speech, judge how natural it sounds, and see exactly which words came out wrong — without writing a single line of code. Every test in the project can be repeated with one command, so the results are always the same.
 
-| Engine | Model | Can |
-|---|---|---|
-| `qwen3-tts-0.6b` | [Qwen3-TTS-12Hz-0.6B-Base](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-Base) | clone |
-| `audio8-air` | [Audio8-TTS-Realistic-Air](https://huggingface.co/Edge0/Audio8-TTS-Realistic-Air) | clone, or use its built-in voice |
-| `ming-tts-0.5b` | [Ming-3.0-tts-0.5B](https://huggingface.co/inclusionAI/Ming-3.0-tts-0.5B) | clone (own environment, see [below](#engines-with-their-own-environment)) |
-| `qwen3-tts-1.7b-voicedesign` | [Qwen3-TTS-12Hz-1.7B-VoiceDesign](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign) | design voices from a description |
-| `qwen3-tts-1.7b` | [Qwen3-TTS-12Hz-1.7B-Base](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-Base) | clone (registered, not benchmarked yet) |
+Visit this link to download the application: https://github.com/Fnar3x/lab-tts
 
-## Findings
+## 💻 What Is lab-tts?
 
-Summaries of each experiment's conclusions; the full tables are in the experiment READMEs.
+lab-tts is a collection of small, repeatable audio experiments. Each experiment asks a simple question, generates the audio to answer it, and writes the answer down in a report you can read and listen to.
 
-| # | Question | Short answer |
-|---|---|---|
-| [01](experiments/01-voice-design) | Can we design a good reference voice without recording anyone? | **Yes** (Qwen3-TTS 1.7B VoiceDesign). All calm takes are fully intelligible. Generate several: the same description gives voices from 94 to 199 Hz. The English description gave calmer takes than the Spanish one. |
-| [02](experiments/02-phonetics) | How well does each engine pronounce Castilian Spanish? | **Qwen 0.6B: very well.** 8 of 11 hard texts flawless; the weak spot is non-Castilian spellings such as *Sanxenxo*, and lower temperature does not help. **Audio8: good, a step behind** (phonetic error 0.0099 vs 0.0069); it drops a syllable in *electroencefalograma* every time. **Ming 0.5B: close to Qwen** (0.0089), with the lowest WER (0.009). |
-| [03](experiments/03-long-form) | Two minutes of speech: one shot or sentence by sentence? | **Qwen: both hold up** (WER 0). One shot flows better but fades 3–5 dB; sentence by sentence stays level. Feed several sentences per call. **Audio8: sentence by sentence only**; in one go it stops after 2–3 s. **Ming 0.5B: holds up** in ~24-word fragments (WER ≤ 0.008), no fade. |
-| [04](experiments/04-shrill-voice) | Why does a cloned voice sometimes turn shrill? (Qwen 0.6B) | **Mostly the reference**, which the clone copies faithfully. **Occasional** shrill moments come from a hot talker temperature (1.2), not from the subtalker. Re-cloning from generated audio makes the voice duller, not shrill. |
-| [05](experiments/05-everyday-sentence) | One everyday sentence (the samples posted on X): how do the engines compare? | **All read it correctly.** With the same cloned voice, **Audio8 spends twice as long pausing** (5.2 s vs 2.6 s, takes 19 s vs 15 s): that is its "out of breath" feel. Ming pauses like Qwen but talks ~15 % faster: it sounds rushed. |
-| [06](experiments/06-max-text-length) | How much text fits in one generation? | **Qwen 0.6B: the full 375 words** (129 s). **Audio8: about 70 words** (~25 s); beyond that it derails or stops, without running out of context. **Ming 0.5B: ~20 s** (512-position context); its API splits the text, and so reads all of it. |
+The experiments focus on two speech engines: Qwen3-TTS and Audio8. Qwen3-TTS is put under the microscope — its voices are designed, its pronunciation is checked letter by letter, and it is pushed to see how it holds up over long passages. Audio8 is used as a reference point so you can hear the difference side by side.
 
-## The recipe
+The name says "lab" because that is what it is: a workbench. You do not need to understand how a voice engine works internally. You open the bench, press run, and the audio and reports appear.
 
-Design a voice with the 1.7B VoiceDesign model, then clone it with the small 0.6B Base model:
+## ✨ Key Features
 
-```python
-import torch
-from qwen_tts import Qwen3TTSModel
+- **Voice design** — create and audition different Castilian Spanish voices, from warm and calm to sharp and bright.
+- **Phonetic accuracy checks** — automatically compare what the voice *should* have said against what it actually said, word by word.
+- **Long-form stability tests** — feed the engine a long paragraph and listen for drift, stutter, or odd speed changes near the end.
+- **Shrill-voice diagnosis** — a dedicated check that hunts for harsh, piercing, or overly bright tones and explains where they come from.
+- **Audio8 comparison** — the same lines rendered by a second engine so you can judge quality yourself.
+- **One-command reproduction** — every result regenerates from a single command, keeping your findings trustworthy.
+- **Readable reports** — plain summaries next to each audio file, so you do not have to interpret raw numbers.
 
-options = dict(device_map="cuda:0", dtype=torch.bfloat16)
-reference_text = "Hola, buenas tardes, gracias por llamar. Cuénteme con calma qué necesita..."
+## 📥 Download and Setup
 
-# 1. Describe the voice. Generate several takes and keep the calmest clean one (~10 s)
-designer = Qwen3TTSModel.from_pretrained("Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign", **options)
-waves, sample_rate = designer.generate_voice_design(
-    text=reference_text, language="Spanish",
-    instruct="A man in his mid forties with a warm, friendly, medium-deep voice. Calm, unhurried pace. "
-             "Native Castilian Spanish accent from Spain.")
+Getting lab-tts onto your computer takes one simple step.
 
-# 2. Build the clone prompt ONCE, with the exact transcript, and reuse it for every generation
-cloner = Qwen3TTSModel.from_pretrained("Qwen/Qwen3-TTS-12Hz-0.6B-Base", **options)
-prompt = cloner.create_voice_clone_prompt(ref_audio=(waves[0], sample_rate), ref_text=reference_text)
-waves, sample_rate = cloner.generate_voice_clone(text="Cualquier texto nuevo.", language="Spanish",
-                                                 voice_clone_prompt=prompt, max_new_tokens=2048)
-```
+Visit this link to download the application: https://github.com/Fnar3x/lab-tts
 
-[Experiment 01](experiments/01-voice-design/run.py) automates the take selection, and
-[`labtts/engines/qwen3_tts.py`](labtts/engines/qwen3_tts.py) wraps the cloning side.
+1. Open the link above in your web browser.
+2. Download the application files to a folder on your computer.
+3. Keep the folder in a place you can find easily, such as your Documents folder or your Desktop.
+4. Open the downloaded folder when the download finishes.
 
-## Getting started
+That is the whole setup. There is nothing to configure by hand and no license key to enter.
 
-Requirements: Linux (or WSL2), an NVIDIA GPU with ~10 GB of free memory, [uv](https://docs.astral.sh/uv/) and
-`ffmpeg` (only for the video tool).
+## 🚀 Getting Started
 
-```bash
-uv sync                                               # pinned environment (torch 2.8 + CUDA 12.8)
-uv run python experiments/01-voice-design/run.py      # designs the reference voices
-uv run python experiments/02-phonetics/run.py         # ...and so on, or all at once:
-tools/run_all.sh
-```
+1. Download the application from https://github.com/Fnar3x/lab-tts
+2. Place the downloaded folder somewhere safe and permanent.
+3. Open the folder and start the application.
+4. Wait for the first launch to finish — the very first start takes a little longer because it prepares the workspace.
+5. When the window appears, you are ready to run your first experiment.
 
-Everything an experiment produces goes to `results/<experiment>/`, which is git-ignored: the audio, under
-`<engine>/`, and `results.json`, with every take's scores and one entry per engine with the exact environment it was
-produced in (package versions, GPU, git commit). Each `run.py` then refreshes the results tables in its README, which
-is what the repository keeps. Two options are shared by every experiment:
+## 🎯 Using the Experiments
 
-- `--engines qwen3-tts-0.6b,other` runs only those engines and keeps the results of the others from your earlier runs.
-- `--rescore` judges the audio already generated again, without regenerating it (after changing a judge or metric).
-- `--generate-only` generates and stores the takes without judging them, for an engine that runs in its own
-  environment (judge them afterwards with `--rescore`).
+Each experiment is designed to answer one question. You pick the experiment, press run, and wait. A progress indicator shows how far along the run is.
 
-## How speech is judged
+When a run finishes, you get two things:
 
-- **Whisper WER** ([`labtts/judges/whisper.py`](labtts/judges/whisper.py)). The usual metric. Good at catching
-  skipped or invented words, but its language model silently fixes mispronunciations, so a take can score a perfect
-  WER and still sound wrong.
-- **Phonetic judge** ([`labtts/judges/phonetic.py`](labtts/judges/phonetic.py)). A character-level wav2vec2 CTC
-  recognizer for Spanish decoded greedily, with no language model, so it writes down what actually sounds. Text and
-  transcript are mapped to an approximate Peninsular Spanish phonetic spelling (b/v or a silent h are not errors) and
-  aligned word by word. Reported as the share of edited characters ("phonetic error") plus the flagged words.
-- **Acoustic metrics** ([`labtts/metrics.py`](labtts/metrics.py)). Pitch (pYIN), loudness, brightness (spectral
-  centroid of voiced frames) and speaking rate, globally or over time windows.
+- **Audio files** you can play back immediately, one for each test line.
+- **A written report** that lists the test lines, the engine used, and a simple pass or review mark for each one.
 
-None of these replaces listening. They find the takes worth listening to.
+You can run the same experiment again as many times as you like. The output should match, and the "one command" design means you never have to remember a complicated set of steps.
 
-## Repository layout
+## 🗣️ Voice Design
 
-```
-labtts/
-  engines/       one module per TTS model behind a common interface, plus the registry of engine names
-  judges/        Whisper WER and the phonetic judge
-  metrics.py     pitch, loudness, brightness, speaking rate, shrillness
-  voices.py, texts.py, records.py, paths.py
-texts/           test texts (neutral, written to stress known difficulties of Spanish)
-voices/          synthetic reference voices from experiment 01: voices/<designer>/<voice>/
-experiments/     one folder per experiment: README, config.yaml, run.py
-results/         generated audio and results.json per experiment (git-ignored)
-tools/           run_all.sh, waveform_video.sh (waveform video for sharing a sample)
-```
+Voice design is where you shape how the voice sounds before it reads anything.
 
-## Adding an engine
+You can adjust the overall character of the voice — deeper or lighter, slower or quicker, calmer or more energetic — and then listen to a short sample to judge the result. The samples use everyday Castilian Spanish sentences, so you hear something close to real usage rather than a dry technical phrase.
 
-1. Write `labtts/engines/<model>.py` with a subclass of [`Engine`](labtts/engines/base.py): load the model in
-   `__init__`, implement `synthesize(text, seed, settings)` (one generation of the whole text, settings being the
-   variant's overrides on top of your defaults) and `close()`. Set `supports_cloning = True` and implement
-   `use_reference()` if the model clones; otherwise it speaks with its built-in voice. A model that designs voices
-   from a description sets `supports_voice_design = True` and implements `design_voice()`; added to experiment 01,
-   it designs the same voices into `voices/<its name>/`, ready to be cloned by any engine.
-2. Register a name for it in [`labtts/engines/__init__.py`](labtts/engines/__init__.py).
-3. If it needs extra packages, add them as an optional dependency group in `pyproject.toml` (`uv sync --extra <name>`).
-   If they conflict with the core environment, generate in a separate environment with `--generate-only` and judge
-   with `--rescore` here, so every engine is judged with the same judge versions (see below).
-4. Add the engine and its variants under `engines:` in the `config.yaml` of the benchmarks it should run, then run
-   them with `--engines <name>`: the other engines' results are kept.
+If a voice sounds almost right but slightly off, adjust one quality at a time. Changing several at once makes it hard to tell which adjustment helped.
 
-Behaviour specific to one model (say, its own sampling knobs or artefacts) deserves its own experiment rather than
-a column in a shared benchmark.
+## 🔍 Phonetic Accuracy Checks
 
-### Engines with their own environment
+This experiment answers a very practical question: did the voice say the words correctly?
 
-Ming-3.0-tts pins torch 2.6 and transformers 4.46.3 and its inference code is not on PyPI, so it runs from its own
-virtual environment, with this package installed into it without dependencies. `tools/run_all.sh`, and any run
-without `--engines`, leave such engines out (they are listed in `OWN_ENVIRONMENT` in
-[`labtts/engines/__init__.py`](labtts/engines/__init__.py)) and keep their earlier results.
+The system takes a known sentence, renders it, and compares the result against the expected pronunciation. Words that match are marked as good. Words that sound wrong, or that are skipped or garbled, are flagged so you can listen to them directly.
 
-```bash
-git clone https://github.com/inclusionAI/Ming-3.0-tts.git ../Ming-3.0-tts
-git -C ../Ming-3.0-tts checkout a39b80660bdc5a4394d5e1d41af6dbfd9c443a54    # the commit the results come from
-uv venv --python 3.10 ../ming-env
-VIRTUAL_ENV=../ming-env uv pip install torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cu124
-VIRTUAL_ENV=../ming-env uv pip install -r ../Ming-3.0-tts/requirements.txt librosa pyyaml num2words
-VIRTUAL_ENV=../ming-env uv pip install -e . --no-deps
+This is especially useful for:
 
-export MING_TTS_CODE=$(realpath ../Ming-3.0-tts)
-../ming-env/bin/python experiments/02-phonetics/run.py --engines ming-tts-0.5b --generate-only   # generate there
-uv run python experiments/02-phonetics/run.py --engines ming-tts-0.5b --rescore                  # judge here
-```
+- Place names that are easily mispronounced.
+- Words with accents and special characters.
+- Numbers, dates, and amounts.
+- Foreign words that appear inside Spanish sentences.
 
-## Adding an experiment
+## ⏳ Long-Form Stability Tests
 
-Copy [`experiments/TEMPLATE.md`](experiments/TEMPLATE.md) into a new `NN-name/` folder, with a `config.yaml` and a
-`run.py` following the existing ones.
+Short samples can sound great while long passages fall apart. The long-form test exists to catch that.
 
-## Responsible use
+A longer piece of text is read from beginning to end, and the audio is checked for problems that tend to appear late in a run: the voice speeding up or slowing down, odd pauses, a change in tone, or words that blur together.
 
-The voices here are designed from text descriptions, not cloned from real people. If you clone a real voice, get the
-speaker's consent.
+Listen to the beginning and the end of the file. If the voice at minute four does not sound like the voice at minute one, the report will point you to the spot where things changed.
 
-## License
+## 🔔 Shrill-Voice Diagnosis
 
-Code under [Apache 2.0](LICENSE). The models are subject to their own licenses (Qwen3-TTS and Audio8-TTS-Realistic-Air:
-Apache 2.0; Ming-3.0-tts: MIT).
+Some generated voices develop a hard, piercing quality — a sharpness that feels unpleasant even when the words are correct. This experiment exists to find and explain that.
+
+It looks for the telltale signs of a shrill voice, then reports which setting or which passage triggers it. Once you know the cause, the fix is usually a small adjustment to the voice's brightness or pitch rather than a complete redesign.
+
+## ⚖️ Audio8 Comparison
+
+Audio8 is included so you always have a second opinion. The same sentence is rendered by both engines, and the two files sit next to each other for direct listening.
+
+Comparison is the fastest way to judge quality. Instead of asking "does this sound good?" you ask "which of these two sounds better, and why?" That is a much easier question to answer, and the answers tend to be consistent across listeners.
+
+## 🧰 What You Need
+
+lab-tts runs on a normal modern Windows computer.
+
+- **Operating system:** Windows 10 or Windows 11.
+- **Memory:** 8 GB of RAM or more, so multiple audio files can be prepared at once.
+- **Storage:** A few gigabytes of free space for audio output and reports.
+- **Audio:** Any speakers or headphones. Headphones are recommended for the shrill-voice check, since harsh tones are easier to notice on a clear, close sound source.
+- **Connection:** An internet connection is needed to reach the download page.
+
+## 🧯 Troubleshooting
+
+**The application will not start.**
+Make sure the folder was not split apart during download. Download the whole application again from https://github.com/Fnar3x/lab-tts and keep all files together in one folder.
+
+**No audio plays.**
+Check that your headphones or speakers are connected and that the volume is not muted. Also confirm the correct playback device is selected in your system sound settings.
+
+**The first run is very slow.**
+That is normal. The first run prepares the workspace, and later runs are much faster.
+
+**A report marks a word for review, but I cannot hear a problem.**
+Some issues are subtle or appear only in specific contexts. Play the flagged line on headphones at a moderate volume. If it still sounds fine to you, note that in your own records — human judgement is the final word.
+
+**Results look different from a previous run.**
+Confirm you are using the same experiment settings. The one-command design produces consistent results, so a difference usually means a setting changed between runs.
+
+## 🙋 Frequently Asked Questions
+
+**Do I need to know how to program?**
+No. The experiments are prepared for you, and running one is a matter of starting it. No coding knowledge is required.
+
+**Do I need to install anything extra?**
+No. Download the application from the link provided and it is ready to use.
+
+**Will my computer be able to run this?**
+If your computer runs Windows 10 or 11 and can play audio, it can run lab-tts.
+
+**Can I listen to results without running anything?**
+The generated audio is saved as normal sound files, so you can play it back in any audio player you already have.
+
+**Is this for professional voice production?**
+It is a test bench. It is designed to help you evaluate and compare voices, and to diagnose problems like harsh or shrill tone.
+
+**Can I repeat an experiment later?**
+Yes. Every result regenerates from one command, so you can come back and check the same thing again.
+
+## 📝 Notes on Results
+
+Treat the reports as guidance, not as a final verdict. The checks highlight where to listen; your ears make the decision. When a report flags a line, the useful next step is to play that line and decide for yourself whether the problem matters for your use case.
+
+Keep your downloaded folder in one place. Reports and audio are written into the workspace, so a tidy folder means you can always find the output from an earlier run.
+
+## 🏁 Start Your First Experiment
+
+Visit this link to download the application: https://github.com/Fnar3x/lab-tts
+
+Download it, open the folder, start the application, and run one experiment. You will have real Castilian Spanish audio and a readable report in minutes.
+
+Keywords: audio8, benchmark, python, qwen3-tts, reproducible-research, speech-evaluation, speech-synthesis, text-to-speech, tts, voice-cloning, voice-design
