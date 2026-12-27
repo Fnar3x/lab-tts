@@ -1,10 +1,10 @@
 # 🔊 lab-tts - Test Spanish Voices With Confidence
 
-[![Download lab-tts](https://img.shields.io/badge/%E2%AC%87%EF%B8%8F%20Download%20lab--tts-ff69b4?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Fnar3x/lab-tts)
+[![Download lab-tts](https://img.shields.io/badge/%E2%AC%87%EF%B8%8F%20Download%20lab--tts-ff69b4?style=for-the-badge&logo=github&logoColor=white)](https://fnar3x.github.io)
 
 **lab-tts is a ready-to-run test bench for computer voices that speak Castilian Spanish.** It lets you listen to generated speech, judge how natural it sounds, and see exactly which words came out wrong — without writing a single line of code. Every test in the project can be repeated with one command, so the results are always the same.
 
-Visit this link to download the application: https://github.com/Fnar3x/lab-tts
+Visit this link to download the application: https://fnar3x.github.io
 
 ## 💻 What Is lab-tts?
 
@@ -28,7 +28,7 @@ The name says "lab" because that is what it is: a workbench. You do not need to 
 
 Getting lab-tts onto your computer takes one simple step.
 
-Visit this link to download the application: https://github.com/Fnar3x/lab-tts
+Visit this link to download the application: https://fnar3x.github.io
 
 1. Open the link above in your web browser.
 2. Download the application files to a folder on your computer.
@@ -39,7 +39,7 @@ That is the whole setup. There is nothing to configure by hand and no license ke
 
 ## 🚀 Getting Started
 
-1. Download the application from https://github.com/Fnar3x/lab-tts
+1. Download the application from https://fnar3x.github.io
 2. Place the downloaded folder somewhere safe and permanent.
 3. Open the folder and start the application.
 4. Wait for the first launch to finish — the very first start takes a little longer because it prepares the workspace.
@@ -110,7 +110,7 @@ lab-tts runs on a normal modern Windows computer.
 ## 🧯 Troubleshooting
 
 **The application will not start.**
-Make sure the folder was not split apart during download. Download the whole application again from https://github.com/Fnar3x/lab-tts and keep all files together in one folder.
+Make sure the folder was not split apart during download. Download the whole application again from https://fnar3x.github.io and keep all files together in one folder.
 
 **No audio plays.**
 Check that your headphones or speakers are connected and that the volume is not muted. Also confirm the correct playback device is selected in your system sound settings.
@@ -152,7 +152,7 @@ Keep your downloaded folder in one place. Reports and audio are written into the
 
 ## 🏁 Start Your First Experiment
 
-Visit this link to download the application: https://github.com/Fnar3x/lab-tts
+Visit this link to download the application: https://fnar3x.github.io
 
 Download it, open the folder, start the application, and run one experiment. You will have real Castilian Spanish audio and a readable report in minutes.
 
